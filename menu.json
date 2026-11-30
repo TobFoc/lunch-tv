@@ -1,5 +1,5 @@
 {
-  "vecka": 48,
+  "vecka": 49,
   "lunchtid": {
     "start": "11:00",
     "slut": "14:30"
@@ -8,27 +8,27 @@
     "Dagens lunch 129:-",
     "Salladsbaren 99:-"
   ],
-  "vegetariskt": "Texas black bean chili med ris, koriander och gräddfil",
+  "vegetariskt": "Daal – Indisk linsgryta serveras med ris, myntayoghurt och koriander",
   "dagar": {
     "måndag": [
-      "Helstekt fläskkarré med rostad potatis, morötter och grönpepparsås",
-      "Bohuslänsk fisksoppa med potatis och purjolök samt räkor och dill"
+      "Biff Lindström med rödbetor och kapris serveras med rostad potatis, rödvinssky och persiljesmör",
+      "Skaldjurssoppa serveras med potatis, morot, räkor, dill och vispad crèmefraiche"
     ],
     "tisdag": [
-      "Stekt fläsk med raggmunk, rårörda lingon och persilja",
-      "Dagens fångst serveras med vitvinssås, smörstekt brysselkål, potatis, gräslök och dill"
+      "Viltskavsgryta med rökt sidfläsk, lök och champinjoner serveras med potatismos och svart vinbärsgelé",
+      "Panerad sej serveras med dillpotatis, gröna ärtor, citron och dansk remouladsås"
     ],
     "onsdag": [
-      "Lamm Rogan Josh serveras med ris, grön chutney och yoghurt",
-      "Havets Wallenbergare serveras med potatis, dillmajonnäs, gröna ärtor och citron"
+      "Phat Kaphrao – Thailändsk kycklingwok med thailändsk basilika och chili serveras med ris och koriander",
+      "Dagens fångst serveras med palsternackspuré, brynt sojasmör och sjögrässallad"
     ],
     "torsdag": [
-      "Kålpudding med skysås, potatis, rårörda lingon och pressgurka",
-      "Dagens fångst serveras med skaldjursrisotto, parmesan, basilika och bakade kvisttomater"
+      "Ärtsoppa serveras med rimmat sidfläsk och hemgjord senap samt pannkakor, sylt och grädde",
+      "Dagens fångst serveras med Sandefjordssås, potatis, fänkålscrudité, räkor och dill"
     ],
     "fredag": [
-      "Rostad fläsksida med knaprig svål, gräddsås, rödkål och stekt potatis",
-      "Smörbakad långafilé med saffranssås, grönkål och stekta kastanjer"
+      "Panerad schnitzel serveras med rostad potatis, rödvinssås, ansjovissmör, citron och gröna ärtor",
+      "Dagens fångst serveras gratinerad med vitvinssås samt potatis, sockerärtor, dill, gräslök och tomat"
     ]
   }
 }
