@@ -1,25 +1,25 @@
 {
   "_info": "Fyll i allergener för varje rätt. Ersätt null med en lista, t.ex. [\"gluten\", \"laktos\"]. [] betyder inga allergener. null betyder att uppgift saknas och då visas 'fråga personalen'. Rättens namn måste stå exakt som på TV:n.",
-  "vecka": 49,
+  "vecka": 50,
   "dagar": {
     "måndag": {
-      "Biff Lindström med rödbetor och kapris": null,
-      "Skaldjurssoppa": null
+      "Stekt pannbiff": null,
+      "Focus fisksoppa": null
     },
     "tisdag": {
-      "Viltskavsgryta med rökt sidfläsk, lök och champinjoner": null,
-      "Panerad sej": null
+      "Bangers and mash – brittisk korv": null,
+      "Havets Wallenbergare": null
     },
     "onsdag": {
-      "Phat Kaphrao – Thailändsk kycklingwok med thailändsk basilika och chili": null,
-      "Dagens fångst": null
+      "Pasta Amatriciana": null,
+      "Stekt strömming": null
     },
     "torsdag": {
-      "Ärtsoppa": null,
+      "Österrikisk gulaschgryta med potatis": null,
       "Dagens fångst": null
     },
     "fredag": {
-      "Panerad schnitzel": null,
+      "Lasagne al forno": null,
       "Dagens fångst": null
     }
   },
