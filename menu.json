@@ -1,5 +1,5 @@
 {
-  "vecka": 49,
+  "vecka": 50,
   "lunchtid": {
     "start": "11:00",
     "slut": "14:30"
@@ -8,27 +8,27 @@
     "Dagens lunch 129:-",
     "Salladsbaren 99:-"
   ],
-  "vegetariskt": "Daal – Indisk linsgryta serveras med ris, myntayoghurt och koriander",
+  "vegetariskt": "Pasta Pomodoro med mozzarella, basilika och parmesan",
   "dagar": {
     "måndag": [
-      "Biff Lindström med rödbetor och kapris serveras med rostad potatis, rödvinssky och persiljesmör",
-      "Skaldjurssoppa serveras med potatis, morot, räkor, dill och vispad crèmefraiche"
+      "Stekt pannbiff serveras med konjakssås, rostad potatis, haricots verts och persilja",
+      "Focus fisksoppa med musslor, grädde, vitt vin och persilja samt krutonger"
     ],
     "tisdag": [
-      "Viltskavsgryta med rökt sidfläsk, lök och champinjoner serveras med potatismos och svart vinbärsgelé",
-      "Panerad sej serveras med dillpotatis, gröna ärtor, citron och dansk remouladsås"
+      "Bangers and mash – brittisk korv serveras med potatismos och gravy med lök",
+      "Havets Wallenbergare serveras med potatis, citron och dillmajonäs"
     ],
     "onsdag": [
-      "Phat Kaphrao – Thailändsk kycklingwok med thailändsk basilika och chili serveras med ris och koriander",
-      "Dagens fångst serveras med palsternackspuré, brynt sojasmör och sjögrässallad"
+      "Pasta Amatriciana med sidfläsk, tomat, chili, parmesan och svartpeppar",
+      "Stekt strömming med skirat smör, potatismos, rårörda lingon och dill"
     ],
     "torsdag": [
-      "Ärtsoppa serveras med rimmat sidfläsk och hemgjord senap samt pannkakor, sylt och grädde",
-      "Dagens fångst serveras med Sandefjordssås, potatis, fänkålscrudité, räkor och dill"
+      "Österrikisk gulaschgryta med potatis serveras med gräddfil och persilja",
+      "Dagens fångst serveras med skaldjurssås, råhyvlad blomkål, citronette och dragon"
     ],
     "fredag": [
-      "Panerad schnitzel serveras med rostad potatis, rödvinssås, ansjovissmör, citron och gröna ärtor",
-      "Dagens fångst serveras gratinerad med vitvinssås samt potatis, sockerärtor, dill, gräslök och tomat"
+      "Lasagne al forno serveras med tomat- och löksallad samt parmesan och basilika",
+      "Dagens fångst serveras med persiljesås, räkor, potatis och fänkål"
     ]
   }
 }
