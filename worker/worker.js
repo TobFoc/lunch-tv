@@ -8,8 +8,8 @@
      ALLOWED_ORIGIN (Text)   adressen där TV-sidan ligger, t.ex. "https://anvandarnamn.github.io" (utan snedstreck sist)
 */
 
-const FILER = ["allergener.json", "frukost.json", "hockey.json", "slutsald.json", "brunch.json", "lunch.json", "oppettider.json", "ean.json"];   // enda filerna som får ändras
-const LÄS = [...FILER, "menu.json"];           // filer som får läsas (menu.json bara läsas, aldrig skrivas)
+const FILER = ["allergener.json", "frukost.json", "hockey.json", "slutsald.json", "brunch.json", "lunch.json", "oppettider.json", "ean.json", "bilder.json", "utseende.json", "egnaallergener.json", "menu.json"];   // enda filerna som får ändras
+const LÄS = [...FILER];                         // filer som får läsas
 const WORKFLOW = "uppdatera-lunchmeny.yml";   // schemat som hämtar menyn från ICA
 const MAX_BYTES = 60000;
 const ALLERGENER = ["gluten", "laktos", "nötter", "ägg", "fisk", "skaldjur", "blötdjur", "selleri", "senap", "soja", "sesam", "jordnötter", "lupin", "sulfit"];
@@ -75,6 +75,14 @@ function validera(fil, d){
   if(fil === "lunch.json"){
     if(d.tid !== null && (!d.tid || !TID.test(d.tid.start || "") || !TID.test(d.tid.slut || ""))) fel.push("lunchtid måste vara HH:MM eller null");
     if(!Array.isArray(d.dagar) || d.dagar.some(x => ![...DAGAR, "lördag", "söndag"].includes(x))) fel.push("dagar är felaktiga");
+    if(d.dolda !== undefined){
+      if(!Array.isArray(d.dolda) || d.dolda.length > 300) fel.push("dolda rätter: felaktig lista eller för många");
+      else d.dolda.forEach((e, i) => {
+        if(!e || !kort(e.namn || "", 300) || !e.namn) fel.push("avstängd rätt " + (i + 1) + ": namn saknas");
+        if(!e || !DATUM.test(e.datum || "")) fel.push("avstängd rätt " + (i + 1) + ": datum");
+        if(e && e.till !== undefined && (!DATUM.test(e.till) || e.till < e.datum)) fel.push("avstängd rätt " + (i + 1) + ": 'till' måste vara ett datum efter början");
+      });
+    }
     if(d.extra !== undefined){
       if(!Array.isArray(d.extra) || d.extra.length > 100) fel.push("extra rätter: felaktig lista eller för många");
       else d.extra.forEach((e, i) => {
@@ -96,6 +104,48 @@ function validera(fil, d){
       if(!e || !["stängt", "öppet"].includes(e.status)) fel.push("undantag " + (i + 1) + ": status");
       if(e && e.text !== undefined && !kort(e.text, 80)) fel.push("undantag " + (i + 1) + ": text för lång");
     });
+    if(d.tider !== undefined){
+      if(!Array.isArray(d.tider) || d.tider.length > 300) fel.push("tider är felaktiga eller för många");
+      else d.tider.forEach((e, i) => {
+        const n = "ändrad tid " + (i + 1) + ": ";
+        if(!e || !DATUM.test(e.datum || "")) fel.push(n + "datum");
+        if(e && e.till !== undefined && (!DATUM.test(e.till) || e.till < e.datum)) fel.push(n + "'till' måste vara ett datum efter början");
+        if(!e || !["frukost", "brunch", "lunch"].includes(e.tjanst)) fel.push(n + "tjänst måste vara frukost, brunch eller lunch");
+        if(!e || !["öppet", "stängt"].includes(e.status)) fel.push(n + "status");
+        else if(e.status === "öppet" && (!TID.test(e.start || "") || !TID.test(e.slut || "") || e.slut <= e.start)) fel.push(n + "start och slut måste vara klockslag (slut efter start)");
+      });
+    }
+  }
+  if(fil === "menu.json"){
+    if(!Number.isInteger(d.vecka) || d.vecka < 1 || d.vecka > 53) fel.push("vecka måste vara 1–53");
+    if(d.lunchtid !== null && d.lunchtid !== undefined && (!TID.test((d.lunchtid || {}).start || "") || !TID.test((d.lunchtid || {}).slut || ""))) fel.push("lunchtid måste vara HH:MM");
+    if(d.priser !== undefined && (!Array.isArray(d.priser) || d.priser.length > 20 || d.priser.some(x => !kort(x, 80)))) fel.push("priser är felaktiga");
+    if(d.vegetariskt !== null && d.vegetariskt !== undefined && !kort(d.vegetariskt, 400)) fel.push("vegetariskt för långt");
+    if(typeof d.dagar !== "object" || d.dagar === null || Array.isArray(d.dagar)) fel.push("dagar saknas");
+    else for(const [dag, rätter] of Object.entries(d.dagar)){
+      if(!DAGAR.includes(dag)) fel.push("okänd dag " + dag);
+      else if(!Array.isArray(rätter) || rätter.length > 20 || rätter.some(x => !kort(typeof x === "string" ? x : (x && x.namn) || "", 600))) fel.push(dag + ": felaktiga rätter");
+    }
+  }
+  if(fil === "utseende.json"){
+    const TEMAN = ["klassisk", "industri", "jul", "asiatisk", "nyar"];
+    if(!TEMAN.includes(d.tema)) fel.push("tema måste vara klassisk, industri, jul, asiatisk eller nyar");
+    if(d.perioder !== undefined){
+      if(!Array.isArray(d.perioder) || d.perioder.length > 40) fel.push("perioder är felaktiga");
+      else d.perioder.forEach((p, i) => {
+        if(!p || typeof p !== "object" || !TEMAN.includes(p.tema)) fel.push("period " + (i + 1) + ": ogiltigt tema");
+        else if((p.från && !DATUM.test(p.från)) || (p.till && !DATUM.test(p.till))) fel.push("period " + (i + 1) + ": datum måste vara ÅÅÅÅ-MM-DD");
+        else if(p.från && p.till && p.till < p.från) fel.push("period " + (i + 1) + ": slutdatum före startdatum");
+      });
+    }
+  }
+  if(fil === "bilder.json"){
+    if(typeof d.rätter !== "object" || d.rätter === null || Array.isArray(d.rätter) || Object.keys(d.rätter).length > 500) fel.push("rätter saknas eller för många");
+    else for(const [namn, id] of Object.entries(d.rätter)) if(!kort(namn, 300) || !kort(id, 40)) fel.push("felaktig bild för " + namn.slice(0, 40));
+  }
+  if(fil === "egnaallergener.json"){
+    if(!Array.isArray(d.lista) || d.lista.length > 40) fel.push("lista saknas eller för lång");
+    else d.lista.forEach((e, i) => { if(!e || typeof e.id !== "string" || !/^egen-[a-z0-9åäö-]{1,40}$/.test(e.id) || !kort(e.namn || "", 40) || !e.namn) fel.push("egen allergen " + (i + 1) + ": id måste börja med egen- och namn saknas"); });
   }
   if(fil === "slutsald.json"){
     if(!DATUM.test(d.datum || "")) fel.push("datum måste vara ÅÅÅÅ-MM-DD");
@@ -124,7 +174,82 @@ function ghActions(env, path, init){
   return fetch(`https://api.github.com/repos/${env.REPO}/actions/${path}`, { ...init, headers: { authorization: "Bearer " + env.GITHUB_TOKEN, accept: "application/vnd.github+json", "user-agent": "lunch-tv-backoffice", "x-github-api-version": "2022-11-28", ...(init && init.headers) } });
 }
 
+/* ---- Hämtning av veckans meny från ICA (samma tolkning som hamta_meny.py och "Klistra in menyn manuellt" i admin) ---- */
+const ICA_URL = "https://www.ica.se/butiker/kvantum/goteborg/ica-focus-1004247/tjanster/lunch/";
+const ENT = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " ", aring: "å", auml: "ä", ouml: "ö", Aring: "Å", Auml: "Ä", Ouml: "Ö", eacute: "é", Eacute: "É", ccedil: "ç", ndash: "–", mdash: "—" };
+function tillRader(sida){
+  sida = sida.replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, "").replace(/<br\s*\/?>|<\/(p|li|h[1-6]|div|section|tr|ul|ol)>/gi, "\n").replace(/<[^>]+>/g, "");
+  sida = sida.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-zA-Z]+);/g, (m, n) => ENT[n] !== undefined ? ENT[n] : m).replace(/\u00a0/g, " ");
+  return sida.split("\n").map(r => r.replace(/\s+/g, " ").trim()).filter(Boolean);
+}
+function tolkaMeny(rader){
+  const m0 = { vecka: null, lunchtid: null, priser: [], vegetariskt: null, dagar: Object.fromEntries(DAGAR.map(d => [d, []])) };
+  let aktuell = null;
+  for(const rad of rader){
+    const låg = rad.toLowerCase().replace(/:+$/, "");
+    let m = /^vecka (\d{1,2})$/.exec(låg);
+    if(m && m0.vecka === null){ m0.vecka = +m[1]; continue; }
+    m = /lunchen serveras från klockan (\d{1,2})[.:](\d{2}) till (\d{1,2})[.:](\d{2})/.exec(låg);
+    if(m){ m0.lunchtid = { start: String(+m[1]).padStart(2, "0") + ":" + m[2], slut: String(+m[3]).padStart(2, "0") + ":" + m[4] }; continue; }
+    if(/^(dagens lunch|salladsbaren)\s+\d+\s*:-/.test(låg)){ m0.priser.push(rad); continue; }
+    if(låg.startsWith("veckans vegetariska")){ m0.vegetariskt = rad.includes(":") ? rad.split(":").slice(1).join(":").trim() : rad; continue; }
+    if(DAGAR.includes(låg)){ aktuell = låg; continue; }
+    if(låg === "lördag" || låg === "söndag"){ aktuell = null; continue; }
+    if(aktuell && !låg.startsWith("brunch") && !låg.startsWith("serveras")) m0.dagar[aktuell].push(rad);
+  }
+  return m0;
+}
+function rättNamn(rad){
+  for(const re of [/^(.*?)\s+serveras\s+/i, /^(.*?)\s+[–-]\s+/i, /^(.*?)\s+med\s+/i]){ const m = re.exec(rad); if(m) return m[1].trim(); }
+  return rad.trim();
+}
+async function läsFil(env, gren, fil){
+  const r = await gh(env, fil + "?ref=" + encodeURIComponent(gren));
+  if(r.status === 404) return { data: null, sha: undefined };
+  if(!r.ok) throw new Error("GitHub svarade " + r.status);
+  const j = await r.json();
+  return { data: JSON.parse(unb64(j.content)), sha: j.sha };
+}
+async function skrivFil(env, gren, fil, data, meddelande){
+  for(let försök = 0; försök < 3; försök++){
+    const cur = await gh(env, fil + "?ref=" + encodeURIComponent(gren));
+    const sha = cur.ok ? (await cur.json()).sha : undefined;
+    const put = await gh(env, fil, { method: "PUT", body: JSON.stringify({ message: meddelande, content: b64(JSON.stringify(data, null, 2) + "\n"), branch: gren, ...(sha ? { sha } : {}) }) });
+    if(put.ok) return;
+    if(put.status !== 409 && put.status !== 422) throw new Error("GitHub svarade " + put.status);
+  }
+  throw new Error("Någon annan sparade samtidigt. Försök igen.");
+}
+async function hämtaIca(env, gren){
+  let sida = null, senaste = "";
+  for(let i = 1; i <= 3 && sida === null; i++){
+    try {
+      const r = await fetch(ICA_URL, { headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "accept-language": "sv-SE,sv;q=0.9,en;q=0.5" } });
+      if(r.ok) sida = await r.text(); else senaste = "ICA svarade HTTP " + r.status;
+    } catch(e){ senaste = "Kunde inte nå ICA: " + e.message; }
+    if(sida === null && i < 3) await new Promise(r => setTimeout(r, 1500 * i));
+  }
+  if(sida === null) throw new Error(senaste);
+  const meny = tolkaMeny(tillRader(sida));
+  if(!Object.values(meny.dagar).some(x => x.length) || meny.vecka === null) throw new Error("Hittade ingen meny på ICA:s sida (de kan ha ändrat den). Använd \"Klistra in menyn manuellt\".");
+  const fel = validera("menu.json", meny);
+  if(fel.length) throw new Error("Menyn från ICA såg konstig ut: " + fel.slice(0, 3).join("; "));
+  const gammal = (await läsFil(env, gren, "menu.json")).data;
+  const ändrad = !gammal || JSON.stringify(gammal) !== JSON.stringify(meny);
+  if(ändrad) await skrivFil(env, gren, "menu.json", meny, "Uppdatera lunchmeny (backoffice)");
+  const all = (await läsFil(env, gren, "allergener.json")).data;                   // ny vecka: tom allergenmall (aldrig gissade allergener)
+  if(!all || all.vecka !== meny.vecka){
+    const mall = { _info: "Fyll i allergener för varje rätt (görs i backoffice). null = fråga personalen.", vecka: meny.vecka,
+      dagar: Object.fromEntries(Object.entries(meny.dagar).map(([d, rs]) => [d, Object.fromEntries(rs.map(r => [rättNamn(r), null]))])), vegetariskt: null };
+    await skrivFil(env, gren, "allergener.json", mall, "Ny allergenmall för vecka " + meny.vecka);
+  }
+  return { ändrad, vecka: meny.vecka };
+}
+
 export default {
+  async scheduled(event, env, ctx){                 // valfritt: Cloudflare → Triggers → Cron, t.ex. 30 5 * * 1-5. Hämtar menyn varje vardagsmorgon.
+    ctx.waitUntil(hämtaIca(env, env.BRANCH || "main").catch(() => {}));
+  },
   async fetch(req, env){
     const origin = req.headers.get("origin") || "";
     const ok = !env.ALLOWED_ORIGIN || origin === env.ALLOWED_ORIGIN;
@@ -158,6 +283,23 @@ export default {
         if(r.status === 204) return json({ ok: true }, 200, cors);
         if(r.status === 403 || r.status === 404) return json({ fel: "Nyckeln saknar behörighet att starta hämtningen. Lägg till 'Actions: Read and write' på GitHub-nyckeln (se BACKOFFICE.md)." }, 502, cors);
         return json({ fel: "GitHub svarade " + r.status }, 502, cors);
+      }
+      if(req.method === "POST" && url.pathname === "/api/hamtaica"){
+        try { return json({ ok: true, ...(await hämtaIca(env, gren)) }, 200, cors); }
+        catch(e){ return json({ fel: e.message }, 502, cors); }
+      }
+      if(req.method === "GET" && url.pathname === "/api/hamtalogg"){          // loggen från senaste misslyckade körningen av GitHub-schemat
+        const rr = await ghActions(env, `workflows/${WORKFLOW}/runs?branch=${encodeURIComponent(gren)}&per_page=5&status=failure`);
+        if(!rr.ok) return json({ fel: "GitHub svarade " + rr.status }, 502, cors);
+        const run = ((await rr.json()).workflow_runs || [])[0];
+        if(!run) return json({ rader: [], steg: [] }, 200, cors);
+        const jr = await ghActions(env, `runs/${run.id}/jobs`);
+        const jobb = jr.ok ? ((await jr.json()).jobs || [])[0] : null;
+        if(!jobb) return json({ rader: [], steg: [] }, 200, cors);
+        const steg = (jobb.steps || []).filter(s => s.conclusion === "failure").map(s => s.name);
+        const lr = await ghActions(env, `jobs/${jobb.id}/logs`);
+        const rader = lr.ok ? (await lr.text()).split("\n").map(r => r.replace(/^\S+Z\s/, "").trim()).filter(Boolean).slice(-25) : [];
+        return json({ rader, steg }, 200, cors);
       }
       if(req.method === "GET" && url.pathname === "/api/hamtastatus"){
         const r = await ghActions(env, `workflows/${WORKFLOW}/runs?branch=${encodeURIComponent(gren)}&per_page=5`);
