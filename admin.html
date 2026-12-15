@@ -1150,7 +1150,7 @@ Du hjälper mig att ändra inställningar för vår lunch-TV och kassasida. Neda
 - Streckkoder (EAN) är exakt 13 eller 8 siffror med giltig kontrollsiffra. Tomt = ingen kod.
 - Allergener är en lista med id: ${ALLERGENER.map(a => a[0]).join(", ")}${egna.length ? ", samt egna: " + egna.join(", ") : ""}. \`[]\` betyder inga allergener, \`null\` betyder okänt ("fråga personalen"). Egna allergener läggs till i "egnaallergener.json" som {"id": "egen-bönor", "namn": "Bönor"} (id börjar med "egen-", små bokstäver/siffror/bindestreck, max 30 tecken).
 - Bild (ikon) per rätt i bilder.json är ett av: ${IKONER.map(i => i[0]).join(", ")}.
-- Tema i utseende.json är "klassisk", "industri", "jul" eller "asiatisk".
+- Tema i utseende.json är "klassisk", "industri", "jul", "asiatisk" eller "nyar".
 - Rättnamn är nycklar i flera filer (priser, taPriser, ean, bilder, allergener). Skriv dem exakt som de står.
 
 ## Vad filerna innehåller
@@ -1195,7 +1195,7 @@ function läsInClaude(text){
     const k = CLAUDE_FILER.find(x => FILNAMN[x] === fil);
     if(!k || !data || typeof data !== "object" || Array.isArray(data)){ okända.push(fil); continue; }
     if(k === "egna" && !Array.isArray(data.lista)){ okända.push(fil + " (lista saknas)"); continue; }
-    if(k === "utseende" && !["klassisk", "industri", "jul", "asiatisk"].includes(data.tema)){ okända.push(fil + " (ogiltigt tema)"); continue; }
+    if(k === "utseende" && !["klassisk", "industri", "jul", "asiatisk", "nyar"].includes(data.tema)){ okända.push(fil + " (ogiltigt tema)"); continue; }
     if(ser(D[k]) !== ser(data)){ D[k] = kopia(data); ändrade.push(fil); }
   }
   if(!ändrade.length) return {fel: okända.length ? "Inget kunde läsas in: " + okända.join(", ") : "Inga ändringar hittades. Allt är redan som i backoffice."};
@@ -1278,12 +1278,13 @@ function vyUtseende(){
       val("klassisk", "Klassiskt", "Vit kakelvägg, betongskylt, svart text. Så som skylten ser ut i dag.", "#e9e6df", "#111", "#111"),
       val("industri", "Industriellt", "Mörk bakgrund, rostfritt stål, koppar och varm gul glöd.", "#1d1f22", "#e8e8e8", "#f2b632"),
       val("jul", "Jul", "Mörkgrön skylt med granrisgirlang, julkulor, ljusslinga och snö. Röda dagplattor och guldrubrik.", "#123221", "#fbf3e0", "#ffd86a"),
-      val("asiatisk", "Asiatiskt", "Djupröd skylt med diskret vågmönster. Guld och kinaröd.", "#2a1012", "#f8eed8", "#f2c75c")),
+      val("asiatisk", "Asiatiskt", "Djupröd skylt med diskret vågmönster. Guld och kinaröd.", "#2a1012", "#f8eed8", "#f2c75c"),
+      val("nyar", "Nyår", "Svart och lila skylt med guld, silver och diskreta gnistor. Festlig och elegant.", "#150a26", "#f1eef8", "#e0b252")),
     h("h2", {}, "Datumstyrda teman"),
     h("div", {class: "info"}, "Välj ett tema som startar och slutar av sig självt, t.ex. Jul 1 december till 6 januari. Efter slutdatum går skylten tillbaka till standardtemat ovan (", h("b", {}, TEMANAMN[u.tema] || u.tema), "). Lämna slutdatum tomt för ett tema som gäller tills vidare. Om perioder överlappar gäller den som startade senast."),
     periodLista(u));
 }
-const TEMANAMN = {klassisk: "Klassiskt", industri: "Industriellt", jul: "Jul", asiatisk: "Asiatiskt"};
+const TEMANAMN = {klassisk: "Klassiskt", industri: "Industriellt", jul: "Jul", asiatisk: "Asiatiskt", nyar: "Nyår"};
 function periodLista(u){
   const lista = Array.isArray(u.perioder) ? u.perioder : [];
   const idag = (() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })();
