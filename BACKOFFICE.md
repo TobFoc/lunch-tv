@@ -170,3 +170,7 @@ Utskriften av lunchmenyn visar veckans rätter per veckodag. Rätter med eget da
 ## Stäng av rätter vissa datum
 
 Under **Lunch → Stäng av rätter vissa datum** väljer ni en rätt (ICA-rätt, veckans vegetariska eller en egen rätt), ett datum och eventuellt "till och med". Rätten visas då inte på skylten, i kassan eller på utskriften de dagarna, och kommer tillbaka efteråt. Gamla avstängningar rensas automatiskt. Sparas i lunch.json (dolda). Kräver att worker.js är uppdaterad i Cloudflare.
+
+## Nyårstema
+
+Under **Inställningar → Utseende** finns temat **Nyår**: svart och lila skylt med guld och silver, ett diskret art deco-mönster och små gnistor. Det passar en festmeny utan att visa något specifikt. Använd gärna **Datumstyrda teman** för att lägga in det t.ex. 28 december till 2 januari. Kräver uppdaterad worker.js i Cloudflare.
