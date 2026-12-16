@@ -925,6 +925,12 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt
 const stor = s => s.charAt(0).toUpperCase() + s.slice(1);
 const nz = s => String(s).toLowerCase().replace(/\s+/g, " ").trim();
 // Slutsåld gäller bara det datum som står i filen, så den nollställs av sig själv nästa dag
+// En rad i frukost/brunch kan ha {visa: {från, till}} (visas bara de datumen) och {dölj: [{datum, till?}]} (visas inte de datumen)
+function radSynlig(r, n){
+  const k = iso(n), v = r.visa;
+  if(v && ((v.från && k < v.från) || (v.till && k > v.till))) return false;
+  return !(Array.isArray(r.dölj) && r.dölj.some(x => x && x.datum <= k && k <= (x.till || x.datum)));
+}
 function ärSlut(namn, n){
   const d = n || nu(), y = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   return !!(slutsåld && slutsåld.datum === y && Array.isArray(slutsåld.rätter) && slutsåld.rätter.some(x => nz(x) === nz(namn)));
@@ -1343,8 +1349,9 @@ function rita(){
 
   /* ----- Frukost (behöver inte lunchmenyn) ----- */
   if(läge === "frukost" || läge === "brunch"){
-    if(!buf || !(buf.rader || []).length) return msg(läge === "brunch" ? "Brunchmenyn saknas" : "Frukostmenyn saknas");
-    el.innerHTML = `<div class="frukost">` + buf.rader.map((r, i) => {
+    const synliga = buf ? (buf.rader || []).filter(r => radSynlig(r, n)) : [];                 // rader kan ha egna datum (visa) och datum då de döljs (dölj)
+    if(!synliga.length) return msg(läge === "brunch" ? "Brunchmenyn saknas" : "Frukostmenyn saknas");
+    el.innerHTML = `<div class="frukost">` + synliga.map((r, i) => {
       const sl = ärSlut(r.namn, n);
       return `<div class="frad${sl ? " slut" : ""}"><div class="nr">${i + 1}.</div>` +
         `<div class="fmitt"><div class="fnamn">${ikonFör(r.namn)}<span class="nm">${esc(r.namn)}</span>${sl ? slutMärke() : ""}</div>${r.beskrivning ? `<div class="fbesk">${esc(r.beskrivning)}</div>` : ""}${CONFIG.visaAllergener && Array.isArray(r.allergener) ? allergRad(r.allergener) : ""}</div>` +
