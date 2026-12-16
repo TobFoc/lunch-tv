@@ -349,6 +349,31 @@ function vyAllergener(){
   return h("div", {}, rader);
 }
 
+/* Datum för en rad i frukost/brunch: visa bara vissa datum, eller dölj den vissa datum */
+function radDatum(r, ritaOm){
+  const dagnamn = s => ["sön","mån","tis","ons","tors","fre","lör"][new Date(s + "T12:00:00").getDay()];
+  const v = r.visa || {};
+  const sätt = (nyckel, värde) => { const nv = {...(r.visa || {})}; if(värde) nv[nyckel] = värde; else delete nv[nyckel]; if(nv.från || nv.till) r.visa = nv; else delete r.visa; uppdStatus(); };
+  const dold = Array.isArray(r.dölj) ? r.dölj : [];
+  const nyD = h("input", {type: "date"}), nyT = h("input", {type: "date"});
+  const aktiv = !!(r.visa || dold.length);
+  return h("details", {style: "margin-top:10px", open: aktiv},
+    h("summary", {style: "cursor:pointer;font-weight:600"}, "▸ Datum" + (r.visa ? " · visas " + (r.visa.från || "…") + " – " + (r.visa.till || "…") : "") + (dold.length ? " · dold " + dold.length + " datum" : "")),
+    h("p", {class: "dim"}, "Lämna tomt för att visa raden alla dagar. Anger ni datum visas raden bara då (t.ex. en rätt som bara serveras en helg)."),
+    h("div", {class: "rad"},
+      h("div", {}, h("label", {class: "f"}, "Visas från"), h("input", {type: "date", value: v.från || "", onchange: e => sätt("från", e.target.value)})),
+      h("div", {}, h("label", {class: "f"}, "Visas till och med"), h("input", {type: "date", value: v.till || "", onchange: e => sätt("till", e.target.value)}))),
+    h("label", {class: "f"}, "Dölj vissa datum"),
+    ...dold.map((x, i) => h("div", {class: "rad", style: "align-items:center;margin:4px 0"}, h("span", {}, "Dold " + dagnamn(x.datum) + " " + x.datum + (x.till && x.till !== x.datum ? " till " + x.till : "")),
+      h("button", {class: "liten fara", onclick: () => { r.dölj = dold.filter((_, j) => j !== i); if(!r.dölj.length) delete r.dölj; ritaOm(); uppdStatus(); }}, "Ta bort"))),
+    h("div", {class: "rad", style: "align-items:end"},
+      h("div", {}, h("label", {class: "f"}, "Datum"), nyD), h("div", {}, h("label", {class: "f"}, "Till och med (valfritt)"), nyT),
+      h("button", {onclick: () => {
+        if(!nyD.value) return toast("Välj ett datum.", true);
+        if(nyT.value && nyT.value < nyD.value) return toast("'Till och med' måste vara samma dag eller senare.", true);
+        const e = {datum: nyD.value}; if(nyT.value && nyT.value !== nyD.value) e.till = nyT.value;
+        r.dölj = [...dold, e].sort((p, q) => p.datum < q.datum ? -1 : 1); ritaOm(); uppdStatus(); }}, "+ Dölj")));
+}
 function vyBuffe(key){
   const f = D[key], ORD = key === "brunch" ? "Brunch" : "Frukost";
   const rader = f.rader = f.rader || [];
@@ -359,6 +384,7 @@ function vyBuffe(key){
       h("input", {type: "text", placeholder: "Pris, t.ex. 99:-", value: r.pris || "", style: "max-width:150px", oninput: e => { r.pris = e.target.value; uppdStatus(); }})),
     h("label", {class: "f"}, "Beskrivning (valfri)"),
     h("input", {type: "text", value: r.beskrivning || "", oninput: e => { r.beskrivning = e.target.value; uppdStatus(); }}),
+    radDatum(r, ritaRader),
     h("div", {class: "rad", style: "margin-top:10px"},
       h("button", {class: "liten", disabled: i === 0, onclick: () => { [rader[i-1], rader[i]] = [rader[i], rader[i-1]]; ritaRader(); uppdStatus(); }}, "↑ Upp"),
       h("button", {class: "liten", disabled: i === rader.length - 1, onclick: () => { [rader[i+1], rader[i]] = [rader[i], rader[i+1]]; ritaRader(); uppdStatus(); }}, "↓ Ner"),
@@ -622,9 +648,10 @@ function vySlut(){
   const lunch = ((menu && menu.dagar && menu.dagar[dagNamn]) || []).map(dela).concat(extraIdagNamn());
   if(lunch.length) grupper.push(["Lunch idag", lunch]);
   if(menu && menu.vegetariskt) grupper.push(["Veckans vegetariska", [dela(menu.vegetariskt)]]);
-  const fr = (D.frukost.rader || []).map(r => r.namn).filter(Boolean);
+  const synlig = r => { const k = iso(idag), v = r.visa; return !((v && ((v.från && k < v.från) || (v.till && k > v.till))) || (r.dölj || []).some(x => x.datum <= k && k <= (x.till || x.datum))); };
+  const fr = (D.frukost.rader || []).filter(synlig).map(r => r.namn).filter(Boolean);
   if(fr.length) grupper.push(["Frukost", fr]);
-  const br = (D.brunch.rader || []).map(r => r.namn).filter(Boolean);
+  const br = (D.brunch.rader || []).filter(synlig).map(r => r.namn).filter(Boolean);
   if(br.length) grupper.push(["Brunch", br]);
   const hk = (D.hockey.rader || []).map(r => r.namn).filter(Boolean);
   if(hk.length) grupper.push(["Hockey", hk]);
@@ -1004,7 +1031,7 @@ function vyKategoriBuffe(key){
   delar.push(h("h2", {}, "Rätter och drycker"));
   rader.forEach((r, i) => delar.push(V.kort({namn: r.namn, sättNamn: v => r.namn = v, pris: {get: () => r.pris, set: v => r.pris = v},
     taPris: {get: () => r.takeawayPris, set: v => { if(v) r.takeawayPris = v; else delete r.takeawayPris; }},
-    besk: {get: () => r.beskrivning, set: v => r.beskrivning = v}, allerg: {get: () => r.allergener === undefined ? null : r.allergener, set: v => { if(v === null) delete r.allergener; else r.allergener = v; }}, ctrl: ctrlFör(rader, i)})));
+    besk: {get: () => r.beskrivning, set: v => r.beskrivning = v}, allerg: {get: () => r.allergener === undefined ? null : r.allergener, set: v => { if(v === null) delete r.allergener; else r.allergener = v; }}, extra: [radDatum(r, ritaVy)], ctrl: ctrlFör(rader, i)})));
   delar.push(h("button", {onclick: () => { rader.push({namn: "", pris: ""}); ritaVy(); uppdStatus(); window.scrollTo(0, document.body.scrollHeight); }}, "+ Lägg till rad"));
   delar.push(...kodDelar(V, []));
   return h("div", {}, delar);
