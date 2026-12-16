@@ -38,42 +38,14 @@
       "pris": "99:-",
       "allergener": [],
       "alltid": true
-    },
-    {
-      "namn": "Smörstekt lax",
-      "beskrivning": "Serveras med nikirishoyu och japanskt ris",
-      "etikett": "Koizen",
-      "pris": "",
-      "allergener": null,
-      "datum": "2026-11-27"
-    },
-    {
-      "namn": "Fräsch sidosallad",
-      "beskrivning": "Serveras med ponzu-sesamshoyu och rostade sesamfrön",
-      "etikett": "Koizen",
-      "pris": "",
-      "allergener": null,
-      "datum": "2026-11-27"
-    },
-    {
-      "namn": "Grillad entrecôte",
-      "beskrivning": "Serveras med yakinikusås och japanskt ris",
-      "etikett": "Koizen",
-      "pris": "",
-      "allergener": null,
-      "datum": "2026-11-27"
-    },
-    {
-      "namn": "Thailändsk kycklinggryta",
-      "beskrivning": " Serveras med grön curry och ris",
-      "etikett": "Lördagslunch",
-      "pris": "",
-      "allergener": null,
-      "datum": "2026-11-28"
     }
   ],
-  "priser": {},
-  "taPriser": {},
+  "priser": {
+    "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott@fredag": "179:-"
+  },
+  "taPriser": {
+    "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott@fredag": "175:-"
+  },
   "visning": {},
   "ingenTa": {
     "Salladsbaren": true,
@@ -82,14 +54,5 @@
     "Öl, 50 cl Mariestad": true,
     "Thailändsk kycklinggryta": true
   },
-  "dolda": [
-    {
-      "namn": "Texas black bean chili",
-      "datum": "2026-11-28"
-    },
-    {
-      "namn": "Köttbullar",
-      "datum": "2026-11-28"
-    }
-  ]
+  "dolda": []
 }
