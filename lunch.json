@@ -43,9 +43,7 @@
   "priser": {
     "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott@fredag": "179:-"
   },
-  "taPriser": {
-    "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott@fredag": "175:-"
-  },
+  "taPriser": {},
   "visning": {
     "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott@fredag": "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och"
   },
@@ -54,7 +52,8 @@
     "Paketpris mat + dryck": true,
     "Vin": true,
     "Öl, 50 cl Mariestad": true,
-    "Thailändsk kycklinggryta": true
+    "Thailändsk kycklinggryta": true,
+    "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott": true
   },
   "dolda": []
 }
