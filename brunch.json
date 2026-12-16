@@ -10,6 +10,14 @@
   ],
   "rader": [
     {
+      "namn": "Julbordsbrunch",
+      "pris": "129:-",
+      "visa": {
+        "från": "2026-12-19",
+        "till": "2026-12-19"
+      }
+    },
+    {
       "namn": "Brunchbuffé",
       "pris": "99:-",
       "beskrivning": "Inkl gröt, ägg, bacon & våfflor",
@@ -32,14 +40,6 @@
     {
       "namn": "Kaffe & fralla",
       "pris": "45:-"
-    },
-    {
-      "namn": "Julbordsbrunch",
-      "pris": "129:-",
-      "visa": {
-        "från": "2026-12-19",
-        "till": "2026-12-19"
-      }
     }
   ]
 }
