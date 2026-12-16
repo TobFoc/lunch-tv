@@ -12,7 +12,13 @@
     {
       "namn": "Brunchbuffé",
       "pris": "99:-",
-      "beskrivning": "Inkl gröt, ägg, bacon & våfflor"
+      "beskrivning": "Inkl gröt, ägg, bacon & våfflor",
+      "dölj": [
+        {
+          "datum": "2026-12-16",
+          "till": "2026-12-20"
+        }
+      ]
     },
     {
       "namn": "Kaffe",
