@@ -174,3 +174,13 @@ Under **Lunch → Stäng av rätter vissa datum** väljer ni en rätt (ICA-rätt
 ## Nyårstema
 
 Under **Inställningar → Utseende** finns temat **Nyår**: svart och lila skylt med guld och silver, ett diskret art deco-mönster och små gnistor. Det passar en festmeny utan att visa något specifikt. Använd gärna **Datumstyrda teman** för att lägga in det t.ex. 28 december till 2 januari. Kräver uppdaterad worker.js i Cloudflare.
+
+## Brunch och frukost: enskilda rätter med datum
+
+Under **Brunch** (och **Frukost**) lägger ni till en enskild rätt med **+ Lägg till rad**. På varje rad finns ett avsnitt **Datum**:
+
+- **Visas från / Visas till och med**: raden syns bara de datumen (t.ex. en julskinka 26–27 december). Lämnar ni det tomt syns raden alla brunchdagar.
+- **Dölj vissa datum**: välj ett datum (och eventuellt "till och med") och tryck **+ Dölj**. Raden försvinner då från skylten, kassan och streckkoderna de dagarna och kommer tillbaka efteråt. Ta bort ett datum med **Ta bort**.
+- **Slutsåld**: knappen **Slutsåld** på raden (eller fliken Slutsåld) gör att rätten står överstruken med röd **SLUTSÅLD** på skylten. Slutsåld gäller bara den dagen. Rader som är dolda idag listas inte under Slutsåld.
+
+Sparas i brunch.json / frukost.json (`visa` och `dölj` per rad). Kräver att worker.js är uppdaterad i Cloudflare.
