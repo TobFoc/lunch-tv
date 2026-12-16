@@ -1412,7 +1412,7 @@ function rita(){
   if(nuMin >= slut) return msg("Lunchen är avslutad för idag", "Välkommen tillbaka imorgon!");
   if(nuMin < start) return msg(`Lunchen serveras från ${lk.start}`);
 
-  const rätter = [...(dagar[dagNamn] || []).filter(r => !dold(dela(r).namn, iso(n))), ...extraIdag.filter(e => KASSA || e.alltid !== true).map(e => ({namn: e.namn, beskrivning: e.beskrivning || "", allergener: e.allergener, etikett: e.etikett || "", pris: e.pris || "", tapris: taV(e.namn, e.takeawayPris) || ""}))];
+  const rätter = [...(dagar[dagNamn] || []).filter(r => !dold(dela(r).namn, iso(n))), ...extraIdag.filter(e => KASSA || e.alltid !== true).map(e => ({namn: e.namn, beskrivning: e.beskrivning || "", allergener: e.allergener, etikett: e.etikett || "", pris: e.pris || "", tapris: taV(e.namn, e.takeawayPris) || "", alltid: e.alltid === true}))];
   if(!rätter || !rätter.length) return msg("Ingen meny registrerad för idag");
 
   const textHtml = (o, ids, etikett, sl) =>
@@ -1422,6 +1422,15 @@ function rita(){
     return KASSA ? `<div class="rätt k${sl ? " slut" : ""}"><div class="rtext">${text}</div>${kodPar(p.o.namn, n, "lunch", p.o.tapris)}</div>` : `<div class="rätt${sl ? " slut" : ""}">${text}</div>`;
   };
   const poster = rätter.map(r => { const o = dela(r); if(!o.pris) o.pris = lunchPris(o.namn); if(!o.tapris) o.tapris = lunchTaPris(o.namn); return {o, ids: r && typeof r === "object" && r.allergener !== undefined ? r.allergener : allergenerFör(dagNamn, o.namn), et: r && r.etikett ? r.etikett : ""}; });
+  // Avvikande pris en dag: om någon av dagens rätter har ett annat pris än ordinarie visas inte det stora priset uppe till höger. Då står priset på varje rad (ordinarie pris skrivs ut på rader utan eget pris).
+  {
+    const ord = (CONFIG.pris || pris("dagens lunch") || ""), nm = x => String(x || "").replace(/\s+/g, "").toLowerCase();
+    const huvud = poster.filter((p, i) => !(rätter[i] && rätter[i].alltid));
+    if(ord && huvud.some(p => p.o.pris && nm(p.o.pris) !== nm(ord))){
+      document.getElementById("pris").textContent = "";
+      huvud.forEach(p => { if(!p.o.pris) p.o.pris = ord; });
+    }
+  }
   if(veg && !veg.pris) veg.pris = lunchPris(veg.namn);
   if(veg && !veg.tapris) veg.tapris = lunchTaPris(veg.namn);
   if(veg) poster.push({o: veg, ids: allergenerFör("vegetariskt"), et: "Veckans vegetariska · gäller hela veckan"});
