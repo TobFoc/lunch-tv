@@ -184,3 +184,7 @@ Under **Brunch** (och **Frukost**) lägger ni till en enskild rätt med **+ Läg
 - **Slutsåld**: knappen **Slutsåld** på raden (eller fliken Slutsåld) gör att rätten står överstruken med röd **SLUTSÅLD** på skylten. Slutsåld gäller bara den dagen. Rader som är dolda idag listas inte under Slutsåld.
 
 Sparas i brunch.json / frukost.json (`visa` och `dölj` per rad). Kräver att worker.js är uppdaterad i Cloudflare.
+
+## Avvikande pris en dag
+
+Det stora priset uppe till höger (t.ex. 129:-) är ordinarie lunchpris. Om en av dagens rätter har ett annat pris (t.ex. en extra rätt med datum och pris 179:-) döljs det stora priset den dagen. I stället visas priset på varje rad, och rader utan eget pris får ordinarie pris utskrivet. Inget behöver ställas in. "Alltid på Focus" räknas inte med.
