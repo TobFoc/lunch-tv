@@ -56,8 +56,10 @@ function validera(fil, d){
     if(!d.tid || !TID.test(d.tid.start || "") || !TID.test(d.tid.slut || "")) fel.push("frukosttid måste vara HH:MM");
     if(!Array.isArray(d.dagar) || d.dagar.some(x => ![...DAGAR, "lördag", "söndag"].includes(x))) fel.push("dagar är felaktiga");
     if(!kort(d.rubrik || "", 60)) fel.push("rubrik för lång");
-    if(!Array.isArray(d.rader) || d.rader.length > 12) fel.push("rader saknas eller för många");
+    if(!Array.isArray(d.rader) || d.rader.length > 25) fel.push("rader saknas eller för många");
     else d.rader.forEach((r, i) => {
+      if(r && r.visa !== undefined && (typeof r.visa !== "object" || r.visa === null || (r.visa.från && !DATUM.test(r.visa.från)) || (r.visa.till && !DATUM.test(r.visa.till)) || (r.visa.från && r.visa.till && r.visa.till < r.visa.från))) fel.push("rad " + (i + 1) + ": visningsdatum felaktiga");
+      if(r && r.dölj !== undefined && (!Array.isArray(r.dölj) || r.dölj.length > 60 || r.dölj.some(x => !x || !DATUM.test(x.datum || "") || (x.till !== undefined && (!DATUM.test(x.till) || x.till < x.datum))))) fel.push("rad " + (i + 1) + ": dolda datum felaktiga");
       if(!r || !kort(r.namn || "", 80) || !r.namn) fel.push("rad " + (i + 1) + ": namn saknas");
       if(!kort(r.pris || "", 20)) fel.push("rad " + (i + 1) + ": pris");
       if(r.beskrivning !== undefined && !kort(r.beskrivning, 200)) fel.push("rad " + (i + 1) + ": beskrivning för lång");
