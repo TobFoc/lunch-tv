@@ -187,4 +187,4 @@ Sparas i brunch.json / frukost.json (`visa` och `dölj` per rad). Kräver att wo
 
 ## Avvikande pris en dag
 
-Det stora priset uppe till höger (t.ex. 129:-) är ordinarie lunchpris. Om en av dagens rätter har ett annat pris (t.ex. en extra rätt med datum och pris 179:-) döljs det stora priset den dagen. I stället visas priset på varje rad, och rader utan eget pris får ordinarie pris utskrivet. Inget behöver ställas in. "Alltid på Focus" räknas inte med.
+Det stora priset uppe till höger (t.ex. 129:-) är ordinarie lunchpris. Om en av dagens rätter har ett annat pris (t.ex. en extra rätt med datum och pris 179:-) döljs det stora priset den dagen. I stället visas priset på varje rad, och rader utan eget pris får ordinarie pris utskrivet. Det gäller alla skärmar (dagsvy, veckovy och kassavy). I veckovyn räcker det att en dag den veckan avviker. Inget behöver ställas in. "Alltid på Focus" räknas inte med.
