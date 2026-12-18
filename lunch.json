@@ -63,5 +63,16 @@
     "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott": true,
     "Snaps": true
   },
-  "dolda": []
+  "dolda": [
+    {
+      "namn": "Kikärtsgryta",
+      "datum": "2026-12-18",
+      "till": "2026-12-24"
+    },
+    {
+      "namn": "Köttbullar",
+      "datum": "2026-12-18",
+      "till": "2026-12-24"
+    }
+  ]
 }
