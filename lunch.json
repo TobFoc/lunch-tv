@@ -38,6 +38,14 @@
       "pris": "99:-",
       "allergener": [],
       "alltid": true
+    },
+    {
+      "namn": "Snaps",
+      "beskrivning": "",
+      "etikett": "",
+      "pris": "40:-",
+      "allergener": null,
+      "alltid": true
     }
   ],
   "priser": {
@@ -52,7 +60,8 @@
     "Vin": true,
     "Öl, 50 cl Mariestad": true,
     "Thailändsk kycklinggryta": true,
-    "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott": true
+    "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott": true,
+    "Snaps": true
   },
   "dolda": []
 }
