@@ -310,6 +310,9 @@
 
   /* Klicka på en streckkod för att förstora den (15 s, klick stänger) */
   body.kassa .kod:not(.ingen) { cursor: zoom-in; }
+  #reklam { position: fixed; inset: 0; z-index: 5000; background: #000; display: none; }
+  #reklam.på { display: block; }
+  #reklam img, #reklam video { width: 100%; height: 100%; object-fit: contain; display: block; }
   #kodzoom { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
   #kodzoom .zk { display: flex; flex-direction: column; gap: 1.2vmin; align-items: flex-start; background: #fff; padding: 2.5vmin; border: .5vmin solid #111; box-shadow: 0 2vmin 8vmin rgba(0,0,0,.6); width: min(92vw, 150vh); }
   #kodzoom .kl { font-size: 4vmin; padding: .8vmin 2vmin; }
@@ -828,6 +831,7 @@
   </defs>
 </svg>
 
+<div id="reklam" aria-hidden="true"></div>
 <main class="skylt">
   <h1 id="rubrik" class="fit" data-pct="100"></h1>
   <div class="rad2"><div class="under" id="under"></div><div class="pris fit" id="pris" data-pct="45"></div></div>
@@ -849,6 +853,7 @@ const CONFIG = {
   lunchUrl: "lunch.json",            // lunchtider och lunchdagar (egna tider går före ICA:s)
   bilderUrl: "bilder.json",           // vilken bild (ikon) som hör till vilken rätt
   egnaUrl: "egnaallergener.json",     // egna allergener som lagts till i backoffice
+  reklamUrl: "reklam.json",          // reklambilder/filmer som visas växelvis med menyn när restaurangen är stängd
   utseendeUrl: "utseende.json",      // standardutseende (klassisk eller industri)
   eanUrl: "ean.json",                // streckkoder (EAN) per rätt, används bara av kassa.html
   oppettiderUrl: "oppettider.json",  // röda dagar och andra stängda/öppna dagar
@@ -904,7 +909,8 @@ const EAN_URL = PARAMS.get("ean") || CONFIG.eanUrl;
 const BILDER_URL = PARAMS.get("bilder") || CONFIG.bilderUrl;
 const EGNA_URL = PARAMS.get("egna") || CONFIG.egnaUrl;
 const UTSEENDE_URL = PARAMS.get("utseende") || CONFIG.utseendeUrl;
-let meny = null, allerg = null, frukost = null, hockey = null, slutsåld = null, ean = null, brunch = null, lunch = null, opp = null, bilder = null, utseende = null;
+const REKLAM_URL = PARAMS.get("reklamfil") || CONFIG.reklamUrl;
+let meny = null, allerg = null, frukost = null, hockey = null, slutsåld = null, ean = null, brunch = null, lunch = null, opp = null, bilder = null, utseende = null, reklam = null;
 const SLUT_URL = PARAMS.get("slut") || CONFIG.slutUrl;
 
 function nu(){
@@ -1042,10 +1048,10 @@ async function hämtaJson(url, nyckel){
 }
 
 async function hämtaSnabba(){
-  const [s, o, bi, ut, eg] = await Promise.all([hämtaJson(SLUT_URL, "slutsald"), hämtaJson(OPP_URL, "oppettider"), hämtaJson(BILDER_URL, "bilder"), hämtaJson(UTSEENDE_URL, "utseende"), hämtaJson(EGNA_URL, "egna")]);
-  slutsåld = s.data; opp = o.data; bilder = bi.data; utseende = ut.data;
+  const [s, o, bi, ut, eg, rk] = await Promise.all([hämtaJson(SLUT_URL, "slutsald"), hämtaJson(OPP_URL, "oppettider"), hämtaJson(BILDER_URL, "bilder"), hämtaJson(UTSEENDE_URL, "utseende"), hämtaJson(EGNA_URL, "egna"), hämtaJson(REKLAM_URL, "reklam")]);
+  slutsåld = s.data; opp = o.data; bilder = bi.data; utseende = ut.data; reklam = rk.data;
   egna = eg.data && Array.isArray(eg.data.lista) ? eg.data.lista.filter(e => e && typeof e.id === "string" && typeof e.namn === "string") : [];
-  tillämpaTema();
+  tillämpaTema(); reklamTick();
   if(KASSA) ean = (await hämtaJson(EAN_URL, "ean")).data;
 }
 
@@ -1293,6 +1299,7 @@ function veckoSpann(n){                                           // "2–6 nov.
   return mån.getMonth() === fre.getMonth() ? `${mån.getDate()}–${fre.getDate()} ${mnd(fre)}` : `${mån.getDate()} ${mnd(mån)}–${fre.getDate()} ${mnd(fre)}`;
 }
 
+let LÄGE_NU = "";
 function rita(){
   const n = nu(), dagNamn = DAGAR[n.getDay()], nuMin = n.getHours()*60 + n.getMinutes();
   RD = dagNamn;
@@ -1300,6 +1307,7 @@ function rita(){
   const lk = kassaTid(lunch, {start: lunchStart, slut: lunchEnd});     // kassavyn kan ha egna lunchtider (texten visar alltid ICA:s/egna textider)
   const start = minuter(lk.start), slut = minuter(lk.slut);
   const läge = bestämLäge(n, lk.start, lk.slut);                  // "frukost" | "dag" | "vecka"
+  LÄGE_NU = läge;
   const fr = frukost && frukost.tid ? frukost : null, bl = brunch && brunch.tid ? brunch : null;
   const buf = läge === "brunch" ? bl : fr;                            // frukost- eller brunchdata när en bufféskylt visas
   const el = document.getElementById("rätter");
@@ -1539,6 +1547,37 @@ hämtaMeny();
 setInterval(hämtaMeny, CONFIG.hämtaVarjeMinut * 60 * 1000);
 setInterval(rita, 30 * 1000);
 setInterval(async () => { await hämtaSnabba(); rita(); }, 60 * 1000);   // slutsåld och öppettider hämtas varje minut
+
+/* ----- Reklam: bilder/filmer som växlar med menyn när restaurangen är stängd (reklam.json, ställs in i backoffice under Inställningar) ----- */
+let reklamNyckel = null;
+function reklamBilder(){
+  const tvinga = PARAMS.get("reklam") === "alltid";            // förhandsgranskning: ?reklam=alltid
+  if(KASSA || PARAMS.get("reklam") === "0" || !reklam || (!tvinga && !reklam.aktiv)) return null;
+  if(!tvinga && reklam.visaNär !== "alltid" && !["vecka", "stängt"].includes(LÄGE_NU)) return null;
+  const k = iso(nu());
+  const sl = (reklam.bilder || []).filter(b => b && typeof b.fil === "string" && b.aktiv !== false && (!b.från || k >= b.från) && (!b.till || k <= b.till));
+  return sl.length ? sl : null;
+}
+function reklamTick(){
+  const el = document.getElementById("reklam"), sl = reklamBilder();
+  const stäng = () => { el.classList.remove("på"); el.replaceChildren(); };
+  if(!sl){ if(reklamNyckel !== null){ stäng(); reklamNyckel = null; } return; }
+  const menyS = Math.max(3, +reklam.menySek || 20), dur = b => Math.max(3, +b.sek || +reklam.bildSek || 10);
+  const tot = menyS + sl.reduce((a, b) => a + dur(b), 0);
+  let p = (Date.now() / 1000) % tot, idx = -1;                    // klockstyrt, så att flera skärmar växlar i takt
+  if(p >= menyS){ p -= menyS; for(let i = 0; i < sl.length; i++){ if(p < dur(sl[i])){ idx = i; break; } p -= dur(sl[i]); } }
+  const nyckel = idx < 0 ? "meny" : idx + ":" + sl[idx].fil;
+  if(nyckel === reklamNyckel) return;
+  reklamNyckel = nyckel;
+  if(idx < 0) return stäng();
+  const b = sl[idx], video = b.typ === "video" || /\.(mp4|webm)$/i.test(b.fil);
+  const m = document.createElement(video ? "video" : "img");
+  m.src = b.fil;
+  if(video){ m.muted = true; m.autoplay = true; m.loop = true; m.playsInline = true; m.setAttribute("muted", ""); m.play && m.play().catch(() => {}); }
+  m.onerror = () => stäng();      // filen saknas: menyn visas tills nästa bild
+  el.replaceChildren(m); el.classList.add("på");
+}
+setInterval(reklamTick, 1000);
 addEventListener("resize", passa);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(passa);
 </script>
