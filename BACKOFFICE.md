@@ -188,3 +188,16 @@ Sparas i brunch.json / frukost.json (`visa` och `dölj` per rad). Kräver att wo
 ## Avvikande pris en dag
 
 Det stora priset uppe till höger (t.ex. 129:-) är ordinarie lunchpris. Om en av dagens rätter har ett annat pris (t.ex. en extra rätt med datum och pris 179:-) döljs det stora priset den dagen. I stället visas priset på varje rad, och rader utan eget pris får ordinarie pris utskrivet. Det gäller alla skärmar (dagsvy, veckovy och kassavy). I veckovyn räcker det att en dag den veckan avviker. Inget behöver ställas in. "Alltid på Focus" räknas inte med.
+
+## Reklam när det är stängt (bilder och filmer)
+
+Under **Inställningar → Reklam när det är stängt** lägger ni in bilder och filmer som visas på skärmen växelvis med menyn. Menyn visas i t.ex. 20 sekunder, sedan en bild i taget (t.ex. 10 sekunder var), och så börjar det om.
+
+- **Slå på reklam** och välj om bilderna ska visas bara när restaurangen är stängd (då visas veckomenyn eller "Välkommen åter" mellan bilderna) eller hela tiden. Kassavyn på iPad visar aldrig reklam.
+- **+ Lägg till bild eller film**: jpg, png, webp, gif, mp4 eller webm, max 20 MB per fil. Stora bilder förminskas automatiskt. Filmer spelas utan ljud, och antal sekunder fylls i från filmens längd (ändra om ni vill korta ner den). Filmer över 20 MB måste komprimeras först (t.ex. 1080p).
+- Varje bild kan ha egna **sekunder**, **visas från/till** (datum) och kan stängas av utan att tas bort. Ordningen ändras med Upp/Ner.
+- Filen laddas upp direkt, men listan och inställningarna börjar gälla först när ni trycker **Spara**. **Ta bort** raderar filen när ni sparar.
+- Alla skärmar växlar i takt, eftersom växlingen styrs av klockan. Det kan ta ca 2 minuter innan en ny bild syns.
+- **Förhandsgranska** öppnar skylten med reklamen påslagen oavsett öppettider.
+
+Kräver att worker.js är uppdaterad i Cloudflare (Edit code → Deploy) och att nyckeln på GitHub har skrivrättighet (Contents: Read and write, som den redan har). Filerna hamnar i mappen `media` på GitHub och inställningarna i `reklam.json`.
