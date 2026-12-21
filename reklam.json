@@ -1,0 +1,15 @@
+{
+  "aktiv": true,
+  "visaNär": "stängt",
+  "menySek": 20,
+  "bildSek": 10,
+  "bilder": [
+    {
+      "fil": "media/mxxaobsg-oppettider-2025restaurang-kopiera.jpg",
+      "typ": "bild",
+      "namn": "Öppettider_2025Restaurang kopiera",
+      "från": "2026-12-21",
+      "till": "2026-12-31"
+    }
+  ]
+}
