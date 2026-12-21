@@ -1,5 +1,5 @@
 {
-  "vecka": 51,
+  "vecka": 52,
   "lunchtid": {
     "start": "11:00",
     "slut": "14:30"
@@ -8,26 +8,22 @@
     "Dagens lunch 129:-",
     "Salladsbaren 99:-"
   ],
-  "vegetariskt": "Kikärtsgryta med halloumi, curry, ris och spenat",
+  "vegetariskt": "Vegetariskt julbord",
   "dagar": {
     "måndag": [
-      "Stekt pannbiff med champinjonsås, potatismos och rårörda lingon",
-      "Thailändsk fiskgryta med citrongräs, chili, ingefära, koriander och thaibasilika serveras med jasminris och salladslök"
+      "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott – 179 kr (klippkort gäller)"
     ],
     "tisdag": [
-      "Rimmat långkokt fläsklägg serveras med rotmos och pepparrotssås",
-      "Havets Wallenbergare serveras med skaldjurssås och potatis samt fänkålssallad med citron, dill och gräslök"
+      "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott – 179 kr (klippkort gäller)"
     ],
     "onsdag": [
-      "Cashew chicken – thailändsk kycklingwok med grönsaker och cashewnötter serveras med jasminris",
-      "Panerad sej serveras med tartarsås, kokt potatis, gröna ärtor och citron"
+      "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott – 179 kr (klippkort gäller)"
     ],
     "torsdag": [
-      "Boeuf Bourguignon serveras med rökt sidfläsk, champinjoner, smålökar och potatismos",
-      "Dagens fångst serveras med salsa verde, potatismos och bakade kvisttomater"
+      "Stängt pga Julafton"
     ],
     "fredag": [
-      "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott – 179 kr (klippkort gäller)"
+      "Stängt pga Juldagen"
     ]
   }
 }
