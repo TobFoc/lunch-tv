@@ -1,25 +1,21 @@
 {
   "_info": "Fyll i allergener för varje rätt. Ersätt null med en lista, t.ex. [\"gluten\", \"laktos\"]. [] betyder inga allergener. null betyder att uppgift saknas och då visas 'fråga personalen'. Rättens namn måste stå exakt som på TV:n.",
-  "vecka": 51,
+  "vecka": 52,
   "dagar": {
     "måndag": {
-      "Stekt pannbiff": null,
-      "Thailändsk fiskgryta med citrongräs, chili, ingefära, koriander och thaibasilika": null
+      "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott": null
     },
     "tisdag": {
-      "Rimmat långkokt fläsklägg": null,
-      "Havets Wallenbergare": null
+      "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott": null
     },
     "onsdag": {
-      "Cashew chicken – thailändsk kycklingwok med grönsaker och cashewnötter": null,
-      "Panerad sej": null
+      "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott": null
     },
     "torsdag": {
-      "Boeuf Bourguignon": null,
-      "Dagens fångst": null
+      "Stängt pga Julafton": null
     },
     "fredag": {
-      "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott": null
+      "Stängt pga Juldagen": null
     }
   },
   "vegetariskt": null
