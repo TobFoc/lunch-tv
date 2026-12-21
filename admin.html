@@ -184,7 +184,7 @@ const ALLERGENER = [
 const ALIAS = {"mjölk":"laktos","mjolk":"laktos","notter":"nötter","trädnötter":"nötter","agg":"ägg","blotdjur":"blötdjur","mollusker":"blötdjur","kräftdjur":"skaldjur","jordnotter":"jordnötter","sesamfrön":"sesam","spannmål":"gluten","svaveldioxid":"sulfit"};
 const DAGAR = ["måndag","tisdag","onsdag","torsdag","fredag"];
 const ALLA_DAGAR = [...DAGAR, "lördag", "söndag"];
-const FILNAMN = {ean: "ean.json", slut: "slutsald.json", allergener: "allergener.json", lunch: "lunch.json", frukost: "frukost.json", brunch: "brunch.json", hockey: "hockey.json", oppett: "oppettider.json", bilder: "bilder.json", utseende: "utseende.json", egna: "egnaallergener.json"};
+const FILNAMN = {ean: "ean.json", slut: "slutsald.json", allergener: "allergener.json", lunch: "lunch.json", frukost: "frukost.json", brunch: "brunch.json", hockey: "hockey.json", oppett: "oppettider.json", bilder: "bilder.json", utseende: "utseende.json", egna: "egnaallergener.json", reklam: "reklam.json"};
 
 let pin = "", flik = "lunch", menu = null;
 const D = {allergener: null, frukost: null, hockey: null};   // arbetskopior
@@ -278,7 +278,7 @@ async function läsMeny(){
 async function läs(){
   await läsMeny();
   for(const k of Object.keys(FILNAMN)){
-    const j = await api("/api/get?fil=" + FILNAMN[k]);
+    let j; try { j = await api("/api/get?fil=" + FILNAMN[k]); } catch(e){ if(k !== "reklam") throw e; j = {data: null}; REKLAM_FEL = true; }     // gammal worker.js saknar reklam.json: resten fungerar ändå
     D[k] = j.data ? kopia(j.data) : null;
     MSG[k] = [];
     if(k === "allergener") D[k] = byggAllergener(D[k]);
@@ -288,6 +288,7 @@ async function läs(){
     if(k === "ean") D[k] = D[k] ? {...D[k], rätter: D[k].rätter || {}, takeaway: D[k].takeaway || {}} : {standardLunch: "", rätter: {}, takeaway: {}};
     if(k === "bilder") D[k] = D[k] ? {...D[k], rätter: D[k].rätter || {}} : {rätter: {}};
     if(k === "egna") D[k] = D[k] && Array.isArray(D[k].lista) ? D[k] : {lista: []};
+    if(k === "reklam") D[k] = {aktiv: false, visaNär: "stängt", menySek: 20, bildSek: 10, ...(D[k] || {}), bilder: (D[k] && D[k].bilder) || []};
     if(k === "utseende") D[k] = D[k] && D[k].tema ? D[k] : {tema: "klassisk"};
     if(k === "lunch") D[k] = D[k] || {tid: null, dagar: [...DAGAR]};
     if(k === "lunch" && Array.isArray(D[k].dolda)) D[k].dolda = D[k].dolda.filter(e => (e.till || e.datum) >= iso(new Date()));
@@ -1142,6 +1143,89 @@ function vyTidsändringar(){
       o.tider = o.tider.filter(x => !(x.tjanst === e.tjanst && x.datum === e.datum));      // en ändring per tjänst och dag
       o.tider.push(e); nyDatum.value = nyTill.value = ""; rita(); uppdStatus(); }}, "+ Lägg till")));
 }
+/* ---------- Reklam: bilder och filmer som visas växelvis med menyn när restaurangen är stängd ---------- */
+let REKLAM_FEL = false;
+const reklamBorttag = [];            // filer som tas bort från GitHub när listan sparas
+const reklamFörhand = {};            // fil -> objekt-URL, så att nyss uppladdade bilder syns direkt
+function reklamStorlek(fil){         // bilder större än 1920 px eller 2,5 MB görs om till JPEG innan uppladdning
+  return new Promise(res => {
+    if(!/^image\/(jpeg|png|webp)$/.test(fil.type)) return res(fil);
+    const url = URL.createObjectURL(fil), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const f = Math.min(1, 1920 / Math.max(img.naturalWidth, img.naturalHeight));
+      if(f === 1 && fil.size < 2.5e6) return res(fil);
+      const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * f); c.height = Math.round(img.naturalHeight * f);
+      const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => res(b || fil), "image/jpeg", 0.85);
+    };
+    img.onerror = () => res(fil); img.src = url;
+  });
+}
+const videoLängd = fil => new Promise(res => { const v = document.createElement("video"), u = URL.createObjectURL(fil); v.preload = "metadata"; v.onloadedmetadata = () => { URL.revokeObjectURL(u); res(isFinite(v.duration) ? Math.ceil(v.duration) : 0); }; v.onerror = () => res(0); v.src = u; });
+function vyReklam(){
+  const r = D.reklam, bilder = r.bilder;
+  const lista = h("div"), status = h("div", {class: "dim"});
+  const num = (värde, sätt, min = 3, max = 3600) => h("input", {type: "number", min, max, value: värde || "", placeholder: "standard", style: "max-width:90px", oninput: e => { sätt(e.target.value === "" ? undefined : Math.max(min, Math.min(max, Math.round(+e.target.value)))); uppdStatus(); }});
+  const ritaLista = () => lista.replaceChildren(...bilder.map((b, i) => {
+    const video = b.typ === "video", src = reklamFörhand[b.fil] || b.fil;
+    return h("div", {class: "kort"},
+      h("div", {class: "rad", style: "align-items:center"},
+        video ? h("video", {src, muted: true, preload: "metadata", style: "flex:none;width:120px;height:68px;object-fit:contain;background:#000;border-radius:6px"}) : h("img", {src, style: "flex:none;width:120px;height:68px;object-fit:contain;background:#000;border-radius:6px"}),
+        h("input", {type: "text", placeholder: "Namn (bara för er)", value: b.namn || "", oninput: e => { b.namn = e.target.value; uppdStatus(); }})),
+      h("div", {class: "rad", style: "align-items:end"},
+        h("div", {}, h("label", {class: "f"}, "Sekunder på skärmen"), num(b.sek, v => { if(v === undefined) delete b.sek; else b.sek = v; })),
+        h("div", {}, h("label", {class: "f"}, "Visas från"), h("input", {type: "date", value: b.från || "", onchange: e => { if(e.target.value) b.från = e.target.value; else delete b.från; uppdStatus(); }})),
+        h("div", {}, h("label", {class: "f"}, "till och med"), h("input", {type: "date", value: b.till || "", onchange: e => { if(e.target.value) b.till = e.target.value; else delete b.till; uppdStatus(); }}))),
+      h("div", {class: "kryss"}, h("input", {type: "checkbox", id: "rk" + i, checked: b.aktiv !== false, onchange: e => { if(e.target.checked) delete b.aktiv; else b.aktiv = false; uppdStatus(); }}), h("label", {for: "rk" + i}, "Visa den här " + (video ? "filmen" : "bilden"))),
+      h("div", {class: "rad", style: "margin-top:10px"},
+        h("button", {class: "liten", disabled: i === 0, onclick: () => { [bilder[i-1], bilder[i]] = [bilder[i], bilder[i-1]]; ritaLista(); uppdStatus(); }}, "↑ Upp"),
+        h("button", {class: "liten", disabled: i === bilder.length - 1, onclick: () => { [bilder[i+1], bilder[i]] = [bilder[i], bilder[i+1]]; ritaLista(); uppdStatus(); }}, "↓ Ner"),
+        h("button", {class: "liten fara", onclick: () => { if(!confirm("Ta bort \"" + (b.namn || "den här filen") + "\"? Filen raderas när ni trycker Spara.")) return; reklamBorttag.push(b.fil); bilder.splice(i, 1); ritaLista(); uppdStatus(); }}, "Ta bort")));
+  }));
+  const ladda = async ev => {
+    const filer = [...ev.target.files]; ev.target.value = "";
+    for(const f0 of filer){
+      const video = /^video\//.test(f0.type), namn = f0.name;
+      if(!video && !/^image\//.test(f0.type)){ toast(namn + ": bara bilder och filmer (jpg, png, webp, gif, mp4, webm).", true); continue; }
+      if(bilder.length >= 30){ toast("Max 30 bilder/filmer.", true); break; }
+      status.textContent = "Förbereder " + namn + "…";
+      const f = video ? f0 : await reklamStorlek(f0);
+      if(f.size > 20 * 1024 * 1024){ toast(namn + " är " + Math.round(f.size / 1048576) + " MB. Max 20 MB: komprimera filmen först.", true); continue; }
+      const längd = video ? await videoLängd(f0) : 0, ändelse = f.type === "image/jpeg" && !/\.jpe?g$/i.test(namn) ? namn.replace(/\.[^.]+$/, "") + ".jpg" : namn;
+      status.textContent = "Laddar upp " + namn + " (" + (f.size / 1048576).toFixed(1) + " MB)…";
+      try {
+        const j = await api("/api/media?namn=" + encodeURIComponent(ändelse), {method: "POST", headers: {"content-type": f.type || "application/octet-stream"}, body: f});
+        reklamFörhand[j.fil] = URL.createObjectURL(f);
+        const ny = {fil: j.fil, typ: video ? "video" : "bild", namn: namn.replace(/\.[^.]+$/, "")};
+        if(video && längd) ny.sek = Math.max(3, Math.min(3600, längd));
+        bilder.push(ny); ritaLista(); uppdStatus();
+      } catch(e){ toast(namn + ": " + e.message, true); }
+    }
+    status.textContent = "";
+  };
+  const väljare = h("input", {type: "file", accept: "image/*,video/mp4,video/webm", multiple: true, style: "display:none", onchange: ladda});
+  ritaLista();
+  const kryssId = "rkaktiv";
+  return h("div", {},
+    REKLAM_FEL ? h("div", {class: "fel"}, "Reklamfunktionen kräver att den nya worker.js klistras in i Cloudflare (Edit code → Deploy). Tills dess går det inte att spara här.") : null,
+    h("div", {class: "info"}, "Lägg in reklambilder och filmer som visas på skärmen växelvis med menyn. Menyn visas först, sedan en bild i taget, och så börjar det om. Filmer spelas utan ljud. Bilder och filmer som är större än 20 MB kan inte laddas upp."),
+    h("div", {class: "kort"},
+      h("div", {class: "kryss"}, h("input", {type: "checkbox", id: kryssId, checked: !!r.aktiv, onchange: e => { r.aktiv = e.target.checked; uppdStatus(); }}), h("label", {for: kryssId}, "Slå på reklam på skärmarna")),
+      h("label", {class: "f"}, "När ska bilderna visas?"),
+      h("select", {onchange: e => { r.visaNär = e.target.value; uppdStatus(); }},
+        h("option", {value: "stängt", selected: r.visaNär !== "alltid"}, "Bara när restaurangen är stängd (veckomenyn visas)"),
+        h("option", {value: "alltid", selected: r.visaNär === "alltid"}, "Hela tiden (utom i kassavyn)")),
+      h("div", {class: "rad", style: "align-items:end"},
+        h("div", {}, h("label", {class: "f"}, "Menyn visas (sekunder)"), num(r.menySek, v => { r.menySek = v || 20; })),
+        h("div", {}, h("label", {class: "f"}, "Varje bild visas (sekunder)"), num(r.bildSek, v => { r.bildSek = v || 10; }))),
+      h("p", {class: "dim", style: "margin:8px 0 0"}, "Kassavyn (iPad) visar aldrig reklam. ", h("a", {href: "index.html?reklam=alltid", target: "_blank", rel: "noopener"}, "Förhandsgranska ↗"), " (visar den sparade listan)")),
+    h("h3", {}, "Bilder och filmer"),
+    lista,
+    h("div", {class: "rad", style: "align-items:center"}, h("button", {onclick: () => väljare.click()}, "+ Lägg till bild eller film"), status),
+    väljare);
+}
+
 function vyInstallningar(){
   return h("div", {},
     h("div", {class: "info"}, "Här ställer ni in ", h("b", {}, "när varje vy visas på skylten"), ", ", h("b", {}, "när streckkoderna kan användas i kassan"), " (egna kassatider), när restaurangen är ", h("b", {}, "stängd"), " och vilket ", h("b", {}, "utseende"), " skärmarna ska ha."),
@@ -1149,6 +1233,7 @@ function vyInstallningar(){
     h("h2", {}, "Stängt"), vyStangt(),
     h("h2", {}, "Egna allergener"), vyEgna(),
     h("h2", {}, "Utseende"), vyUtseende(),
+    h("h2", {}, "Reklam när det är stängt"), vyReklam(),
     h("h2", {}, "Ändra med Claude"), vyClaude());
 }
 
@@ -1406,7 +1491,7 @@ const utskriftsRad = () => h("div", {class: "utskriftsrad"}, h("button", {type: 
 
 /* ---------- ramverk ---------- */
 const FLIKAR = [["lunch", "Lunch"], ["frukost", "Frukost"], ["brunch", "Brunch"], ["hockey", "Hockey"], ["installningar", "Inställningar"]];
-const FLIK_DATA = {lunch: ["lunch", "allergener", "ean", "bilder", "slut"], frukost: ["frukost", "lunch", "ean", "bilder", "slut"], brunch: ["brunch", "lunch", "ean", "bilder", "slut"], hockey: ["hockey", "lunch", "ean", "bilder", "slut"], installningar: ["lunch", "frukost", "brunch", "hockey", "oppett", "utseende", "egna"]};
+const FLIK_DATA = {lunch: ["lunch", "allergener", "ean", "bilder", "slut"], frukost: ["frukost", "lunch", "ean", "bilder", "slut"], brunch: ["brunch", "lunch", "ean", "bilder", "slut"], hockey: ["hockey", "lunch", "ean", "bilder", "slut"], installningar: ["lunch", "frukost", "brunch", "hockey", "oppett", "utseende", "egna", "reklam"]};
 const flikSmutsig = id => (FLIK_DATA[id] || [id]).some(k => D[k] && BAS[k] !== ser(D[k]));
 function ritaFlikar(){
   $("tabs").replaceChildren(...FLIKAR.map(([id, t]) => h("button", {class: id === flik ? "on" : "", onclick: () => {
@@ -1441,6 +1526,7 @@ async function spara(){
     try {
       await api("/api/save", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({fil: FILNAMN[k], data: D[k]})});
       BAS[k] = ser(D[k]); sparade++;
+      if(k === "reklam") while(reklamBorttag.length){ const f = reklamBorttag.shift(); try { await api("/api/mediataborte?fil=" + encodeURIComponent(f), {method: "POST"}); } catch(e){} }
     } catch(e){
       toast((sparade ? "Sparade " + sparade + " av " + ändrade.length + ". " : "") + FILNAMN[k] + ": " + e.message, true);
       if(e.status === 401) visaLogin("Koden stämmer inte längre. Logga in igen.");
