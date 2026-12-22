@@ -1393,18 +1393,21 @@ function rita(){
     const dagRader = VECKODAGAR.map((d, i) => {
       RD = d;
       const dd = iso(new Date(mån.getFullYear(), mån.getMonth(), mån.getDate() + i));
+      const st = stängtInfo(new Date(mån.getFullYear(), mån.getMonth(), mån.getDate() + i));      // stängt den dagen: ingen meny och inget pris
+      if(st) return [{nm: /^stängt\b/i.test(st.orsak) ? st.orsak : "Stängt" + (st.orsak ? (/^pga\b/i.test(st.orsak) ? " " : " pga ") + st.orsak : ""), pris: "", ta: "", stängd: true}];
       return (dagar[d] || []).map(r => dela(r).namn).filter(nm => !dold(nm, dd)).map(nm => ({nm, pris: lunchPris(nm), ta: lunchTaPris(nm)}))
         .concat(extraDag(dd).filter(e => e.alltid !== true).map(e => ({nm: e.namn, pris: e.pris || lunchPris(e.namn), ta: taV(e.namn, e.takeawayPris) || lunchTaPris(e.namn)})));
     });
     // Avvikande pris någon dag: inget stort pris uppe till höger, priset står på varje rad
-    const avvik = !!ord && dagRader.some(rs => rs.some(r => r.pris && nmP(r.pris) !== nmP(ord)));
-    if(avvik){ document.getElementById("pris").textContent = ""; dagRader.forEach(rs => rs.forEach(r => { if(!r.pris) r.pris = ord; })); }
+    const stängdRad = r => r.stängd || /^stängt\b/i.test(r.nm);             // "Stängt …" får aldrig något pris
+    const avvik = !!ord && dagRader.some(rs => rs.some(r => !stängdRad(r) && r.pris && nmP(r.pris) !== nmP(ord)));
+    if(avvik){ document.getElementById("pris").textContent = ""; dagRader.forEach(rs => rs.forEach(r => { if(!r.pris && !stängdRad(r)) r.pris = ord; })); }
     let html = VECKODAGAR.map((d, i) => {
       RD = d;
       const rader = dagRader[i];
       return `<div class="rad${d === idag ? " idag" : ""}">
         <div class="dagnamn"><span class="dag fit" data-max="28">${d}</span><span class="dagdatum">${datum(i)}</span></div>
-        <div class="rl">${rader.map(({nm, pris: pr, ta}) => { const sl = d === idag && ärSlut(nm, n); return `<div class="${sl ? "slut" : ""}">${ikonFör(nm)}<span class="nm">${esc(visa(nm))}</span>${pr ? `<span class="rpris">${esc(pr)}</span>` : ""}${taHtml(ta)}${sl ? slutMärke() : ""}</div>`; }).join("") || "<div>Ingen meny registrerad</div>"}</div>
+        <div class="rl">${rader.map(({nm, pris: pr, ta, stängd}) => { const sl = d === idag && ärSlut(nm, n); return `<div class="${sl ? "slut" : ""}">${ikonFör(nm)}<span class="nm">${esc(visa(nm))}</span>${pr ? `<span class="rpris">${esc(pr)}</span>` : ""}${taHtml(ta)}${sl ? slutMärke() : ""}</div>`; }).join("") || "<div>Ingen meny registrerad</div>"}</div>
       </div>`;
     }).join("");
     RD = dagNamn;
