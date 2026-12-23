@@ -5,11 +5,12 @@
   "bildSek": 5,
   "bilder": [
     {
-      "fil": "media/mxxaobsg-oppettider-2025restaurang-kopiera.jpg",
+      "fil": "media/my02txbn-oppettider-2026restaurang-2.jpg",
       "typ": "bild",
-      "namn": "Öppettider_2025Restaurang kopiera",
-      "från": "2026-12-21",
-      "till": "2026-12-31"
+      "namn": "Öppettider_2026Restaurang 2",
+      "från": "2026-12-23",
+      "till": "2026-12-31",
+      "sek": 5
     }
   ]
 }
