@@ -1,5 +1,5 @@
 {
-  "vecka": 52,
+  "vecka": 53,
   "lunchtid": {
     "start": "11:00",
     "slut": "14:30"
@@ -8,22 +8,25 @@
     "Dagens lunch 129:-",
     "Salladsbaren 99:-"
   ],
-  "vegetariskt": "Vegetariskt julbord",
+  "vegetariskt": "Vegetarisk Bourguignon med rödvin, svarta linser och svamp",
   "dagar": {
     "måndag": [
-      "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott – 179 kr (klippkort gäller)"
+      "Stekt pannbiff med grönpepparsås, potatismos, haricots verts och persilja",
+      "Bohuslänsk fiskgryta med potatis, purjolök, handskalade räkor och dill"
     ],
     "tisdag": [
-      "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott – 179 kr (klippkort gäller)"
+      "Chiligryta med ris, gräddfil, pico de gallo och koriander",
+      "Havets Wallenbergare serveras med Sandefjordssås, gröna ärtor, citron och dill"
     ],
     "onsdag": [
-      "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott – 179 kr (klippkort gäller)"
+      "Nyårsbuffé med blandade delikatesser från Focus cateringkök – goda ostar, kallskuret, bakad lax, oliver, hembakat bröd och andra godsaker",
+      "Specialerbjudande - Ostron och champagne"
     ],
     "torsdag": [
-      "Stängt pga Julafton"
+      "Stängt pga Nyårsafton"
     ],
     "fredag": [
-      "Stängt pga Juldagen"
+      "Stängt pga Nyårsdagen"
     ]
   }
 }
