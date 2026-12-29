@@ -60,8 +60,11 @@
     "Snaps": "vin",
     "Lunch Barn": "tallrik",
     "Stekt pannbiff": "kott",
-    "Chiligryta": "soppa",
     "Nyårsbuffé med blandade delikatesser från Focus cateringkök": "paket",
-    "Specialerbjudande": "paket"
+    "Specialerbjudande": "paket",
+    "Ett extra glas Champagne": "vin",
+    "Ett extra Ostron": "kott",
+    "Vegetarisk Bourguignon": "gryta",
+    "Chiligryta": "gryta"
   }
 }
