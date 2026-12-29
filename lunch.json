@@ -54,6 +54,14 @@
       "pris": "79",
       "allergener": null,
       "alltid": true
+    },
+    {
+      "namn": "Ett extra Ostron",
+      "beskrivning": "",
+      "etikett": "",
+      "pris": "30:-",
+      "allergener": null,
+      "datum": "2026-12-30"
     }
   ],
   "priser": {
@@ -74,7 +82,8 @@
     "Thailändsk kycklinggryta": true,
     "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott": true,
     "Snaps": true,
-    "Specialerbjudande": true
+    "Specialerbjudande": true,
+    "Ett extra Ostron": true
   },
   "dolda": []
 }
