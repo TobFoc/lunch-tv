@@ -61,7 +61,8 @@
     "Kikärtsgryta": "129:-",
     "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott@måndag": "179:-",
     "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott@tisdag": "179:-",
-    "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott@onsdag": "179:-"
+    "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott@onsdag": "179:-",
+    "Specialerbjudande@onsdag": "99:-"
   },
   "taPriser": {},
   "visning": {},
@@ -72,18 +73,8 @@
     "Öl, 50 cl Mariestad": true,
     "Thailändsk kycklinggryta": true,
     "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott": true,
-    "Snaps": true
+    "Snaps": true,
+    "Specialerbjudande": true
   },
-  "dolda": [
-    {
-      "namn": "Kikärtsgryta",
-      "datum": "2026-12-18",
-      "till": "2026-12-24"
-    },
-    {
-      "namn": "Köttbullar",
-      "datum": "2026-12-18",
-      "till": "2026-12-24"
-    }
-  ]
+  "dolda": []
 }
