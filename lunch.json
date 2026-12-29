@@ -62,6 +62,14 @@
       "pris": "30:-",
       "allergener": null,
       "datum": "2026-12-30"
+    },
+    {
+      "namn": "Ett extra glas Champagne",
+      "beskrivning": "",
+      "etikett": "",
+      "pris": "89:-",
+      "allergener": null,
+      "datum": "2026-12-30"
     }
   ],
   "priser": {
@@ -83,7 +91,8 @@
     "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott": true,
     "Snaps": true,
     "Specialerbjudande": true,
-    "Ett extra Ostron": true
+    "Ett extra Ostron": true,
+    "Ett extra glas Champagne": true
   },
   "dolda": []
 }
