@@ -94,5 +94,10 @@
     "Ett extra Ostron": true,
     "Ett extra glas Champagne": true
   },
-  "dolda": []
+  "dolda": [
+    {
+      "namn": "Vegetarisk Bourguignon",
+      "datum": "2026-12-30"
+    }
+  ]
 }
