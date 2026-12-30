@@ -4,18 +4,11 @@
   "undantag": [],
   "tider": [
     {
-      "datum": "2026-11-28",
-      "tjanst": "brunch",
-      "status": "öppet",
-      "start": "07:00",
-      "slut": "12:00"
-    },
-    {
-      "datum": "2026-11-28",
+      "datum": "2026-12-30",
       "tjanst": "lunch",
       "status": "öppet",
       "start": "12:00",
-      "slut": "14:30"
+      "slut": "18:30"
     }
   ]
 }
