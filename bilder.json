@@ -53,7 +53,6 @@
     "Ärtsoppa": "soppa",
     "Panerad schnitzel": "tallrik",
     "Daal – Indisk linsgryta": "gryta",
-    "Julbordsbrunch": "tallrik",
     "Focus Julbord med julens delikatesser. Sill, lax, hemgjorda köttbullar, prinskorv, revbensspjäll, Janssons frestelse och annat gott": "tallrik",
     "Kikärtsgryta": "soppa",
     "Boeuf Bourguignon": "tallrik",
@@ -65,6 +64,7 @@
     "Ett extra glas Champagne": "vin",
     "Ett extra Ostron": "kott",
     "Vegetarisk Bourguignon": "gryta",
-    "Chiligryta": "gryta"
+    "Chiligryta": "gryta",
+    "Brunch": "tallrik"
   }
 }
